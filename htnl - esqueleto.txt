@@ -1,0 +1,14 @@
+htnl -> esqueleto
+css -> visual 
+js -> interação 
+nodejs -> comunicaca com a banco 
+mysql -> BD
+
+
+construir 
+quebrar 
+consertar 
+  eu sei 
+eu sei oque não sei 
+não tenho ideia o que fiz 
+que existe 

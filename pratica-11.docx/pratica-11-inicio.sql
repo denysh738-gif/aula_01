@@ -1,69 +1,52 @@
-/* Prática 11 – Lanchonete – modelo físico (DDL) */
-DROP DATABASE IF EXISTS lanchonete;
-CREATE DATABASE lanchonete;
 USE lanchonete;
 
--- unidades da rede
-CREATE TABLE unidade (
-    codigo INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(60) NOT NULL,
-    endereco VARCHAR(150) NULL
-) COMMENT = 'Unidades da rede';
+-- ============================================================
+-- PARTE 2. Incluir o pedido 1
+-- ============================================================
 
--- clientes: o telefone não se repete
-CREATE TABLE cliente (
-    codigo INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(80) NOT NULL,
-    telefone VARCHAR(15) NOT NULL UNIQUE
-) COMMENT = 'Clientes cadastrados';
+-- 5. Inserir o pedido 1
+INSERT INTO pedido (codigo, data_hora, codigo_cliente, codigo_unidade, codigo_entregador) VALUES
+(1, '2026-10-03 19:10:00', 1, 1, 1);
 
--- cardápio: o preço de tabela é maior que zero
-CREATE TABLE produto (
-    codigo INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(60) NOT NULL UNIQUE,
-    preco_tabela DECIMAL(6,2) NOT NULL CHECK (preco_tabela > 0)
-) COMMENT = 'Produtos do cardápio';
+-- 6. Inserir os dois itens do pedido 1 (Açaí 500ml e Tapioca de queijo)
+INSERT INTO item_pedido (codigo_pedido, codigo_produto, quantidade, preco_praticado) VALUES
+(1, 2, 1, 18.00),
+(1, 3, 1, 12.00);
 
--- entregadores
-CREATE TABLE entregador (
-    codigo INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(60) NOT NULL
-) COMMENT = 'Entregadores da rede';
 
--- pedidos realizados
-CREATE TABLE pedido (
-    numero INT AUTO_INCREMENT PRIMARY KEY,
-    data_hora DATETIME NOT NULL,
-    cliente_codigo INT NOT NULL,
-    unidade_codigo INT NOT NULL,
-    entregador_codigo INT NULL,
-    FOREIGN KEY (cliente_codigo) REFERENCES cliente (codigo),
-    FOREIGN KEY (unidade_codigo) REFERENCES unidade (codigo),
-    FOREIGN KEY (entregador_codigo) REFERENCES entregador (codigo)
-) COMMENT = 'Pedidos efetuados';
+-- ============================================================
+-- PARTE 3. Corrigir e apagar
+-- ============================================================
 
--- itens de cada pedido
-CREATE TABLE item_pedido (
-    pedido_numero INT NOT NULL,
-    produto_codigo INT NOT NULL,
-    quantidade INT NOT NULL CHECK (quantidade > 0),
-    preco_cobrado DECIMAL(6,2) NOT NULL CHECK (preco_cobrado > 0),
-    PRIMARY KEY (pedido_numero, produto_codigo),
-    FOREIGN KEY (pedido_numero) REFERENCES pedido (numero),
-    FOREIGN KEY (produto_codigo) REFERENCES produto (codigo)
-) COMMENT = 'Itens inclusos nos pedidos';
+-- 8. Atualizar o endereço da unidade 1
+UPDATE unidade 
+SET endereco = 'Av. A, 100' 
+WHERE codigo = 1;
 
--- produto ganha disponível, sim ou não, que começa como sim
-ALTER TABLE produto 
-ADD COLUMN disponivel ENUM('Sim', 'Não') NOT NULL DEFAULT 'Sim';
+-- 9. Apagar o produto Teste (código 4)
+DELETE FROM produto 
+WHERE codigo = 4;
 
--- Extra (sem nota): tabela estoque
-CREATE TABLE estoque (
-    unidade_codigo INT NOT NULL,
-    produto_codigo INT NOT NULL,
-    quantidade INT NOT NULL DEFAULT 0 CHECK (quantidade >= 0),
-    PRIMARY KEY (unidade_codigo, produto_codigo),
-    FOREIGN KEY (unidade_codigo) REFERENCES unidade (codigo),
-    FOREIGN KEY (produto_codigo) REFERENCES produto (codigo)
-) COMMENT = 'Controle de estoque por unidade';
-  
+-- 11 e 12. Tentativa de exclusão do cliente 1 (comentada após erro de FK)
+-- DELETE FROM cliente WHERE codigo = 1;
+
+
+-- ============================================================
+-- PARTE 4. Desfazer com transação
+-- ============================================================
+
+-- 13. Iniciar a transação e dobrar o preço do produto 1 (Açaí 300 ml)
+START TRANSACTION;
+
+UPDATE produto 
+SET preco_tabela = preco_tabela * 2 
+WHERE codigo = 1;
+
+-- 14. Verificar o preço após o UPDATE
+SELECT nome, preco_tabela FROM produto WHERE codigo = 1;
+
+-- Desfazer as alterações da transação
+ROLLBACK;
+
+-- Verificar o preço após o ROLLBACK (retorna ao valor original)
+SELECT nome, preco_tabela FROM produto WHERE codigo = 1;

@@ -1,62 +1,45 @@
-
-/* Prática 13 – Lanchonete – perguntas ao banco */
 USE lanchonete;
 
--- pergunta 1: nome e preco de tabela dos produtos, com o preco chamado preco_rs
-SELECT nome, preco_tabela AS preco_rs 
-FROM produto;
-
--- pergunta 2: em quais unidades ja houve pedido? cada codigo uma vez so
-SELECT DISTINCT unidade_codigo 
+-- pergunta 1: quantos pedidos a lanchonete tem?
+SELECT COUNT(*) AS total_pedidos 
 FROM pedido;
 
--- pergunta 3: quais produtos custam de 12 a 15 reais?
-SELECT * 
-FROM produto 
-WHERE preco_tabela BETWEEN 12.00 AND 15.00;
+-- pergunta 2: quantas unidades de produto foram vendidas? (item_pedido)
+SELECT SUM(quantidade) AS total_unidades_vendidas 
+FROM item_pedido;
 
--- pergunta 4: quais produtos tem Acai no comeco do nome?
-SELECT * 
-FROM produto 
-WHERE nome LIKE 'Açaí%';
+-- pergunta 3: qual o preço médio cobrado e o maior preço cobrado?
+SELECT ROUND(AVG(preco_cobrado), 2) AS preco_medio_cobrado, 
+       MAX(preco_cobrado) AS maior_preco_cobrado 
+FROM item_pedido;
 
--- pergunta 5: quais pedidos foram retirados no balcao (sem entregador)?
-SELECT * 
+-- pergunta 4: quantos pedidos cada unidade recebeu?
+SELECT unidade_codigo, COUNT(*) AS total_pedidos 
 FROM pedido 
-WHERE entregador_codigo IS NULL;
+GROUP BY unidade_codigo 
+ORDER BY total_pedidos DESC;
 
--- pergunta 6: quais pedidos sao das unidades 1 e 3?
-SELECT * 
-FROM pedido 
-WHERE unidade_codigo IN (1, 3);
-
--- pergunta 7: quais sao os 3 produtos disponiveis mais caros?
-SELECT * 
-FROM produto 
-WHERE disponivel = TRUE 
-ORDER BY preco_tabela DESC 
-LIMIT 3;
-
--- pergunta 8: os pedidos, do mais recente para o mais antigo
-SELECT * 
-FROM pedido 
-ORDER BY data_hora DESC;
-
--- extra: os itens com quantidade 2 ou mais, do maior preco cobrado para o menor
-SELECT * 
+-- pergunta 5: quantas unidades de cada produto foram vendidas, da mais vendida?
+SELECT produto_codigo, SUM(quantidade) AS total_vendido 
 FROM item_pedido 
-WHERE quantidade >= 2 
-ORDER BY preco_cobrado DESC;
+GROUP BY produto_codigo 
+ORDER BY total_vendido DESC;
 
-SELECT nome, preco_tabela AS preco_rs
-FROM produto;
-SELECT DISTINCT unidade_codigo
-FROM pedido;
+-- pergunta 6: quais produtos venderam 3 unidades ou mais?
+SELECT produto_codigo, SUM(quantidade) AS total_vendido 
+FROM item_pedido 
+GROUP BY produto_codigo 
+HAVING SUM(quantidade) >= 3 
+ORDER BY total_vendido DESC;
 
-SELECT *
-FROM produto
-WHERE preco_tabela BETWEEN 12.00 AND 15.00;
+-- pergunta 7: quantos pedidos houve em cada dia (dd/mm)?
+SELECT DATE_FORMAT(data_hora, '%d/%m') AS dia, 
+       COUNT(*) AS total_pedidos 
+FROM pedido 
+GROUP BY DATE_FORMAT(data_hora, '%d/%m') 
+ORDER BY MIN(data_hora);
 
-SELECT *
-FROM produto
-WHERE nome LIKE 'Açaí%';
+-- pergunta 8: a etiqueta do cardápio: NOME EM MAIÚSCULAS – R$ preço (só os disponíveis).
+SELECT CONCAT(UPPER(nome), ' - R$ ', preco) AS etiqueta_cardapio 
+FROM produto 
+WHERE disponivel = 'S';

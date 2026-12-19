@@ -1,0 +1,8 @@
+Resumo de Componentes Eletrônicos
+Aula 01 – Componentes Passivos
+1. Resistor: É um componente que limita a passagem da corrente elétrica. É utilizado para proteger outros componentes e controlar a tensão.
+2. Potenciômetro: É um resistor variável que permite aumentar ou diminuir a resistência. É utilizado em controles de volume e ajustes de equipamentos.
+3. LDR: É um componente que muda sua resistência conforme a quantidade de luz recebida. É utilizado em sensores de iluminação automática.
+4. Termistores NTC e PTC: São resistores que variam conforme a temperatura. O NTC diminui a resistência quando a temperatura aumenta, enquanto o PTC aumenta.
+5. Capacitor: Armazena energia elétrica e libera essa energia quando necessário. É utilizado em fontes, filtros e temporizadores.
+6. Indutor: É uma bobina que armazena energia em um campo magnético. É utilizado em fontes, carregadores e filtros eletrônicos.
